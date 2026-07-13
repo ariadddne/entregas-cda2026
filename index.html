@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2340">
+<title>Entregas — Cidade da Advocacia 2026</title>
+<link rel="manifest" href="manifest.json">
+<style>
+/* ═══ ACESSIBILIDADE ═══
+   Texto base 17px · alvo de toque 56px · contraste AA
+   Status nunca depende só de cor: sempre tem rótulo escrito. */
+:root{
+  --azul:#0F2340; --azul2:#1D3A63; --linha:#CBD4E1; --fundo:#EEF1F5;
+  --texto:#111C2B; --cinza:#4E5C72;
+  --pend:#5A6779; --and:#9A5B00; --ok:#136B3C; --res:#A62B1E; --na:#6B7280;
+  --pend-bg:#EDF0F4; --and-bg:#FDF0DA; --ok-bg:#DCF0E4; --res-bg:#FBE0DC; --na-bg:#EFF1F3;
+  --alvo:56px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--fundo);color:var(--texto);-webkit-text-size-adjust:100%;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid #2563EB;outline-offset:2px;border-radius:4px}
+.oculto{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+header{position:sticky;top:0;z-index:40;background:var(--azul);color:#fff;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.linha1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.linha1 h1{margin:0;font-size:17px;font-weight:700}
+.linha1 p{margin:2px 0 0;font-size:13px;color:#A9BEDC}
+#btnQuem{display:flex;align-items:center;gap:7px;background:#2B4A7D;border:1px solid #4A6DA0;
+  border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;color:#fff;min-height:44px}
+#btnQuem .luz{width:9px;height:9px;border-radius:50%;background:#4ADE80;flex:0 0 9px}
+#btnQuem.offline .luz{background:#FBBF24}
+
+.busca{position:relative;margin-top:13px}
+.busca input{width:100%;height:58px;padding:0 46px;border:2px solid transparent;border-radius:12px;
+  background:#fff;color:var(--texto);font-size:17px;font-weight:500}
+.busca input::placeholder{color:#6B7789;font-weight:400}
+.busca .lupa{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:19px;color:#6B7789}
+.busca .limpar{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;border-radius:50%;color:#4E5C72;font-size:20px}
+
+.filtros{background:#fff;border-bottom:1px solid var(--linha);padding:12px 16px}
+.filtros select{width:100%;height:52px;padding:0 40px 0 14px;margin-bottom:9px;
+  border:1.5px solid var(--linha);border-radius:10px;background:#fff;font-size:16px;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='7'><path d='M0 0l6 7 6-7z' fill='%234E5C72'/></svg>");
+  background-repeat:no-repeat;background-position:right 15px center}
+.filtros select:last-of-type{margin-bottom:0}
+.pilulas{display:flex;gap:8px;overflow-x:auto;margin-top:11px;padding-bottom:2px;scrollbar-width:none}
+.pilulas::-webkit-scrollbar{display:none}
+.pilula{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--linha);
+  background:#fff;font-size:15px;font-weight:600;color:var(--cinza);white-space:nowrap}
+.pilula[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+.resumo{padding:12px 16px 4px;font-size:15px;color:var(--cinza);font-weight:600}
+.resumo b{color:var(--texto)}
+
+main{padding:6px 12px 20px}
+.item{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#fff;
+  border:1px solid var(--linha);border-radius:12px;padding:14px;margin-bottom:9px;min-height:var(--alvo)}
+.item:active{background:#F5F7FA}
+.item .txt{flex:1;min-width:0}
+.item .emp{font-size:13px;font-weight:700;color:var(--azul2);letter-spacing:.2px;
+  text-transform:uppercase;margin-bottom:3px}
+.item .cp{font-size:16px;font-weight:600;line-height:1.35}
+.item .pe{font-size:13.5px;color:var(--cinza);margin-top:5px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;padding:4px 10px;border-radius:6px;font-size:12.5px;font-weight:700;line-height:1.3}
+.tag.Pendente{background:var(--pend-bg);color:var(--pend)}
+.tag.Andamento{background:var(--and-bg);color:var(--and)}
+.tag.Entregue{background:var(--ok-bg);color:var(--ok)}
+.tag.Ressalva{background:var(--res-bg);color:var(--res)}
+.tag.NA{background:var(--na-bg);color:var(--na)}
+.item .seta{flex:0 0 auto;color:#94A3B8;font-size:18px}
+.vazio{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:26px 18px;text-align:center}
+.vazio b{display:block;font-size:17px;margin-bottom:6px}
+.vazio span{font-size:15px;color:var(--cinza)}
+
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,35,64,.6);display:none}
+.modal.aberto{display:flex;align-items:flex-end}
+.cx{background:var(--fundo);width:100%;max-height:95vh;border-radius:20px 20px 0 0;
+  display:flex;flex-direction:column;animation:sobe .2s ease-out}
+@keyframes sobe{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.cx{animation:none}}
+.cxtopo{background:#fff;padding:18px;border-radius:20px 20px 0 0;border-bottom:1px solid var(--linha)}
+.cxtopo .cota{font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--cinza)}
+.cxtopo h2{margin:6px 0 0;font-size:20px;line-height:1.32;font-weight:700}
+.cxtopo .emp{margin-top:8px;font-size:16px;font-weight:700;color:var(--azul2)}
+.cxcorpo{overflow-y:auto;padding:16px 18px 22px;-webkit-overflow-scrolling:touch}
+.campo{margin-bottom:20px}
+.campo > label,.campo > .rot{display:block;font-size:13px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--cinza);margin-bottom:9px}
+.entrada,.area{width:100%;border:1.5px solid var(--linha);border-radius:10px;padding:14px;
+  background:#fff;font-size:17px}
+.entrada{height:56px}
+.area{min-height:92px;resize:vertical;line-height:1.5}
+
+.status{display:flex;flex-direction:column;gap:8px}
+.status button{display:flex;align-items:center;gap:12px;min-height:var(--alvo);padding:0 15px;
+  border:1.5px solid var(--linha);border-radius:10px;background:#fff;
+  font-size:16.5px;font-weight:600;text-align:left}
+.status button .bola{width:20px;height:20px;border-radius:50%;border:2.5px solid #B4BECC;flex:0 0 20px}
+.status button[aria-pressed="true"]{border-width:2.5px;font-weight:700}
+.status button[aria-pressed="true"] .bola{border-width:6px}
+.status button[data-s="Pendente"][aria-pressed="true"]{border-color:var(--pend);background:var(--pend-bg)}
+.status button[data-s="Pendente"][aria-pressed="true"] .bola{border-color:var(--pend)}
+.status button[data-s="Em andamento"][aria-pressed="true"]{border-color:var(--and);background:var(--and-bg)}
+.status button[data-s="Em andamento"][aria-pressed="true"] .bola{border-color:var(--and)}
+.status button[data-s="Entregue"][aria-pressed="true"]{border-color:var(--ok);background:var(--ok-bg)}
+.status button[data-s="Entregue"][aria-pressed="true"] .bola{border-color:var(--ok)}
+.status button[data-s="Entregue com ressalva"][aria-pressed="true"]{border-color:var(--res);background:var(--res-bg)}
+.status button[data-s="Entregue com ressalva"][aria-pressed="true"] .bola{border-color:var(--res)}
+.status button[data-s="Não aplicável"][aria-pressed="true"]{border-color:var(--na);background:var(--na-bg)}
+.status button[data-s="Não aplicável"][aria-pressed="true"] .bola{border-color:var(--na)}
+
+.foto{display:flex;gap:9px}
+.foto label{flex:1;min-height:var(--alvo);border:2px dashed #A8B4C4;border-radius:10px;background:#fff;
+  display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:var(--azul2)}
+.foto label:active{background:#F0F3F7}
+.foto label.cheio{opacity:.4;pointer-events:none}
+.foto input{position:absolute;width:1px;height:1px;opacity:0}
+.contafoto{font-size:13.5px;color:var(--cinza);margin-top:8px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.mini:empty{display:none}
+.q{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#D5DCE5}
+.q img{width:100%;height:100%;object-fit:cover;display:block}
+.q .x{position:absolute;top:3px;right:3px;width:30px;height:30px;border-radius:50%;
+  background:rgba(15,35,64,.85);color:#fff;font-size:15px;line-height:30px;text-align:center}
+.q .nova{position:absolute;left:0;right:0;bottom:0;background:rgba(15,35,64,.78);color:#fff;
+  font-size:11px;font-weight:700;text-align:center;padding:3px}
+.carregando{grid-column:1/-1;text-align:center;color:var(--cinza);font-size:14.5px;padding:10px}
+.info{font-size:14.5px;background:#E2E7EE;border-radius:10px;padding:14px;line-height:1.65}
+.info b{color:var(--azul2)}
+.aviso{font-size:15px;color:#6B4200;background:#FEF3DC;border-left:4px solid #C98A15;
+  border-radius:8px;padding:13px 14px;line-height:1.5;margin-bottom:18px}
+.cxpe{display:flex;gap:10px;padding:13px 18px calc(13px + env(safe-area-inset-bottom));
+  background:#fff;border-top:1px solid var(--linha)}
+.cxpe button{flex:1;min-height:var(--alvo);border-radius:11px;font-weight:700;font-size:17px}
+.cancelar{background:#DEE3EA;color:var(--azul)}
+.salvar{background:var(--azul);color:#fff;flex:2}
+.salvar:disabled{opacity:.5}
+
+.pg{padding:14px 12px 20px}
+.bloco{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:17px;margin-bottom:11px}
+.bloco h3{margin:0 0 14px;font-size:17px;font-weight:700}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nums div{border-radius:10px;padding:13px}
+.nums b{display:block;font-size:27px;font-weight:700;line-height:1.15}
+.nums span{font-size:13.5px;font-weight:600}
+.nums .n1{background:var(--ok-bg)} .nums .n1 b,.nums .n1 span{color:var(--ok)}
+.nums .n2{background:var(--and-bg)} .nums .n2 b,.nums .n2 span{color:var(--and)}
+.nums .n3{background:var(--res-bg)} .nums .n3 b,.nums .n3 span{color:var(--res)}
+.nums .n4{background:var(--pend-bg)} .nums .n4 b,.nums .n4 span{color:var(--pend)}
+.rank{width:100%;border-collapse:collapse;font-size:15px}
+.rank td{padding:11px 0;border-top:1px solid #E6EAF0;vertical-align:middle}
+.rank tr:first-child td{border-top:0}
+.rank td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.rank .nm{font-weight:600}
+.rank .ct{font-size:12.5px;color:var(--cinza);margin-top:2px}
+.barra{height:7px;border-radius:4px;background:#E4E9EF;overflow:hidden;margin-top:5px;max-width:190px}
+.barra i{display:block;height:100%;background:var(--ok)}
+.acoes{display:flex;flex-direction:column;gap:10px}
+.acoes button{min-height:var(--alvo);border-radius:11px;background:var(--azul);color:#fff;
+  font-weight:700;font-size:16px}
+.acoes button.sec{background:#DEE3EA;color:var(--azul)}
+.acoes button:disabled{opacity:.55}
+.dica{margin:12px 0 0;font-size:14px;color:var(--cinza);line-height:1.55}
+
+nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--linha);
+  display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:60px;padding:9px 4px;font-size:12.5px;font-weight:700;color:var(--cinza);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button b{font-size:19px;font-weight:400;line-height:1}
+nav button[aria-pressed="true"]{color:var(--azul);box-shadow:inset 0 3px 0 var(--azul)}
+
+/* ═══ LOGIN ═══ */
+.porta{position:fixed;inset:0;z-index:90;background:var(--azul);color:#fff;
+  display:flex;flex-direction:column;justify-content:center;padding:28px;overflow-y:auto}
+.porta h1{font-size:28px;margin:0 0 6px;line-height:1.22}
+.porta p{color:#A9BEDC;font-size:16px;margin:0 0 30px;line-height:1.5}
+.porta label{display:block;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  color:#A9BEDC;margin:0 0 9px}
+.porta input{width:100%;height:58px;padding:0 16px;margin-bottom:18px;border:1.5px solid #4A6DA0;
+  border-radius:11px;background:#1D3A63;color:#fff;font-size:17px}
+.porta input::placeholder{color:#7B95BD}
+.porta button{width:100%;min-height:58px;border-radius:12px;background:#fff;color:var(--azul);
+  font-weight:700;font-size:17px}
+.porta button:disabled{opacity:.45}
+.erro{background:#7F2018;border:1px solid #B03A2E;border-radius:10px;padding:13px 14px;
+  font-size:15px;margin-bottom:18px;line-height:1.45}
+
+.quemlista{display:flex;flex-direction:column;gap:11px;margin-bottom:8px}
+.quemlista button{width:100%;min-height:64px;border-radius:12px;background:#1D3A63;
+  border:2px solid #4A6DA0;color:#fff;font-size:19px;font-weight:600;text-align:left;padding:0 20px}
+.quemlista button[aria-pressed="true"]{background:#fff;color:var(--azul);border-color:#fff;font-weight:700}
+#confirmarQuem{margin-top:18px}
+
+.drive{display:flex;align-items:center;gap:10px;background:#E8EDF3;border:1px solid var(--linha);
+  border-radius:10px;padding:12px 14px;margin:0 12px 10px;font-size:14.5px;color:var(--cinza)}
+.drive b{color:var(--texto)}
+.drive button{margin-left:auto;min-height:44px;padding:0 16px;border-radius:9px;background:var(--azul);
+  color:#fff;font-weight:700;font-size:14.5px;white-space:nowrap}
+.drive.ligado{background:var(--ok-bg);border-color:#A9D6BC;color:var(--ok)}
+.drive.ligado b{color:var(--ok)}
+
+.aviso-t{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:80;
+  background:var(--azul);color:#fff;padding:13px 20px;border-radius:999px;font-size:15px;font-weight:600;
+  box-shadow:0 8px 24px rgba(15,35,64,.35);opacity:0;transition:opacity .2s;pointer-events:none;
+  max-width:92vw;text-align:center}
+.aviso-t.on{opacity:1}
+@media(min-width:700px){
+  main,.pg,.porta > *{max-width:760px;margin-left:auto;margin-right:auto}
+  .cx{max-width:620px;margin:0 auto;border-radius:20px;max-height:88vh}
+  .modal.aberto{align-items:center;justify-content:center;padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="porta" id="porta">
+  <h1>Controle de entregas</h1>
+  <p>Cidade da Advocacia 2026<br>04 a 08 de agosto · Cais Embarcadero</p>
+  <div class="erro oculto" id="erro"></div>
+  <label for="email">E-mail</label>
+  <input id="email" type="email" autocomplete="username" placeholder="seunome@cda2026.app" inputmode="email">
+  <label for="senha">Senha</label>
+  <input id="senha" type="password" autocomplete="current-password" placeholder="••••••••">
+  <button id="entrar">Entrar</button>
+</div>
+
+<div class="porta oculto" id="portaQuem">
+  <h1>Quem está conferindo?</h1>
+  <p id="qCaixa">Você entrou pela caixa do setor. Diga quem é você para que as checagens saiam assinadas com o seu nome.</p>
+  <div class="quemlista" id="quemLista"></div>
+  <button id="confirmarQuem" disabled>Confirmar</button>
+</div>
+
+<header id="topo" class="oculto">
+  <div class="linha1">
+    <div><h1>Entregas · Cidade da Advocacia</h1><p>04 a 08 de agosto</p></div>
+    <button id="btnQuem"><span class="luz"></span><span id="nomeQuem">—</span></button>
+  </div>
+  <div class="busca">
+    <span class="lupa" aria-hidden="true">🔍</span>
+    <label class="sr" for="busca">Buscar entrega, empresa ou SEI</label>
+    <input id="busca" placeholder="Buscar empresa, item ou SEI…" autocomplete="off" inputmode="search">
+    <button class="limpar oculto" id="limpar" aria-label="Limpar busca">✕</button>
+  </div>
+</header>
+
+<div class="filtros oculto" id="filtros">
+  <label class="sr" for="fEmp">Empresa</label>
+  <select id="fEmp"><option value="">Todas as empresas</option></select>
+  <label class="sr" for="fCota">Categoria de patrocínio</label>
+  <select id="fCota"><option value="">Todas as categorias</option></select>
+  <label class="sr" for="fCp">Contrapartida</label>
+  <select id="fCp"><option value="">Todas as contrapartidas</option></select>
+  <div class="pilulas" id="pilulas">
+    <button class="pilula" data-f="evento" aria-pressed="true">Só do evento</button>
+    <button class="pilula" data-f="Pendente" aria-pressed="false">Pendentes</button>
+    <button class="pilula" data-f="Em andamento" aria-pressed="false">Em andamento</button>
+    <button class="pilula" data-f="Entregue" aria-pressed="false">Entregues</button>
+    <button class="pilula" data-f="Entregue com ressalva" aria-pressed="false">Com ressalva</button>
+    <button class="pilula" data-f="semfoto" aria-pressed="false">Sem foto</button>
+  </div>
+</div>
+
+<div class="drive oculto" id="barraDrive"></div>
+<div class="resumo oculto" id="resumo"></div>
+<main id="lista" class="oculto"></main>
+<div class="pg oculto" id="painel"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mItem">
+  <div class="cx">
+    <div class="cxtopo">
+      <div class="cota" id="mCota"></div>
+      <h2 id="mItem"></h2>
+      <div class="emp" id="mEmp"></div>
+    </div>
+    <div class="cxcorpo">
+      <div class="aviso oculto" id="mAviso"></div>
+      <div class="campo">
+        <span class="rot">Status da entrega</span>
+        <div class="status" id="mStatus"></div>
+      </div>
+      <div class="campo">
+        <label for="mSei">Número do SEI</label>
+        <input class="entrada" id="mSei" placeholder="1106830.00000000/2026-00">
+      </div>
+      <div class="campo">
+        <span class="rot">Fotos da checagem</span>
+        <div class="foto">
+          <label id="lbCam">📷 Câmera<input type="file" id="mCam" accept="image/*" capture="environment" multiple></label>
+          <label id="lbGal">🖼️ Galeria<input type="file" id="mGal" accept="image/*" multiple></label>
+        </div>
+        <div class="contafoto" id="mConta"></div>
+        <div class="mini" id="mMini"></div>
+      </div>
+      <div class="campo">
+        <label for="mObs">Observação</label>
+        <textarea class="area" id="mObs" placeholder="Divergência encontrada, readequação combinada, quem autorizou…"></textarea>
+      </div>
+      <div class="campo">
+        <label for="mTexto">Descrição da contrapartida <span style="text-transform:none;font-weight:400">(edite se o item foi readequado)</span></label>
+        <textarea class="area" id="mTexto"></textarea>
+      </div>
+      <div class="info" id="mInfo"></div>
+    </div>
+    <div class="cxpe">
+      <button class="cancelar" id="mCancelar">Cancelar</button>
+      <button class="salvar" id="mSalvar">Salvar checagem</button>
+    </div>
+  </div>
+</div>
+
+<nav class="oculto" id="nav">
+  <button data-v="lista" aria-pressed="true"><b>☑</b>Conferir</button>
+  <button data-v="painel" aria-pressed="false"><b>▤</b>Painel e relatório</button>
+</nav>
+
+<div class="aviso-t" id="toast" role="status"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   1. CONFIGURAÇÃO DO FIREBASE
+   Console → Visão geral → + Adicionar app → Web → copiar e colar aqui.
+   ═══════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  apiKey:            "AIzaSyCO-vTd441NZyQ7T5mHRVmNzuIX_4oS54k",
+  authDomain:        "entregas-cda2026.firebaseapp.com",
+  projectId:         "entregas-cda2026",
+  storageBucket:     "entregas-cda2026.firebasestorage.app",
+  messagingSenderId: "517546233156",
+  appId:             "1:517546233156:web:c3a9d7119280166f485b11"
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   GOOGLE DRIVE — opcional, mas recomendado.
+   Enquanto estiver vazio, as fotos são gravadas no Firestore
+   (até 4 por item, sem vídeo). Assim que você colar o Client ID
+   criado no Google Cloud Console, o app passa a subir foto E vídeo
+   para uma pasta do Drive do eventosoabrs@gmail.com.
+   Instruções passo a passo em COMO-PUBLICAR.md.
+   ═══════════════════════════════════════════════════════════════ */
+const DRIVE_CLIENT_ID = "";              // ex.: "5175...apps.googleusercontent.com"
+const DRIVE_PASTA = "Entregas CDA 2026"; // pasta criada na raiz do Drive
+
+/* ═══════════════════════════════════════════════════════════════
+   QUEM CONFERE EM CAMPO — aparece na tela após o login.
+   ═══════════════════════════════════════════════════════════════ */
+const EQUIPE = ["Ariadne", "Renato", "Karen"];
+
+/* Sem Drive: fotos em base64 no Firestore (limite de 1 MB por documento). */
+const MAX_FOTOS = 4, MAX_PX = 1000, QUALIDADE = 0.60, TETO_BYTES = 850000;
+/* Com Drive: foto maior, e vídeo liberado. */
+const MAX_PX_DRIVE = 1800, QUALIDADE_DRIVE = 0.82;
+const COL = "entregas_cda2026", COL_FOTOS = "fotos_cda2026";
+const USA_DRIVE = DRIVE_CLIENT_ID.trim().length > 0;
+</script>
+<script src="dados.js"></script>
+<script>
+firebase.initializeApp(CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+
+const REG = new Map();
+DADOS.registros.forEach(r => REG.set(r.id, {...r}));
+
+let quem = "", caixa = "", aberto = null, fotosSalvas = [], fotosNovas = [];
+let driveToken = null, drivePasta = null, driveSubpastas = new Map();
+let f = { busca:"", emp:"", cota:"", cp:"", evento:true, status:new Set(), semfoto:false };
+let vista = "lista";
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CLS = {"Pendente":"Pendente","Em andamento":"Andamento","Entregue":"Entregue",
+             "Entregue com ressalva":"Ressalva","Não aplicável":"NA"};
+const feito = s => ["Entregue","Entregue com ressalva","Não aplicável"].includes(s);
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),2600); }
+
+/* ═══ LOGIN ═══ */
+$("#entrar").onclick = entrar;
+$("#senha").addEventListener("keydown", e => { if(e.key==="Enter") entrar(); });
+
+async function entrar(){
+  const b = $("#entrar"), erro = $("#erro");
+  const email = $("#email").value.trim().toLowerCase(), senha = $("#senha").value;
+  if(!email || !senha){ mostrarErro("Preencha o e-mail e a senha."); return; }
+  b.disabled = true; b.textContent = "Entrando…"; erro.classList.add("oculto");
+  try{
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    await auth.signInWithEmailAndPassword(email, senha);
+  }catch(e){
+    const msg = {
+      "auth/invalid-credential":"E-mail ou senha incorretos.",
+      "auth/wrong-password":"Senha incorreta.",
+      "auth/user-not-found":"Esse e-mail não está cadastrado. Fale com quem administra o sistema.",
+      "auth/invalid-email":"E-mail em formato inválido.",
+      "auth/too-many-requests":"Muitas tentativas. Espere um minuto e tente de novo.",
+      "auth/network-request-failed":"Sem conexão. Conecte-se para entrar pela primeira vez."
+    }[e.code] || "Não foi possível entrar. Tente novamente.";
+    mostrarErro(msg);
+    b.disabled = false; b.textContent = "Entrar";
+  }
+}
+function mostrarErro(m){ const e=$("#erro"); e.textContent=m; e.classList.remove("oculto"); }
+
+auth.onAuthStateChanged(u => {
+  if(!u){ $("#porta").classList.remove("oculto"); $("#portaQuem").classList.add("oculto"); return; }
+  caixa = (u.email||"").toLowerCase();
+  $("#porta").classList.add("oculto");
+  quem = localStorage.getItem("cda_quem") || "";
+  quem ? abrirApp() : pedirQuem();
+});
+
+function pedirQuem(){
+  $("#qCaixa").textContent = `Você entrou por ${caixa}. Diga quem é você para que as checagens saiam assinadas com o seu nome.`;
+  $("#quemLista").innerHTML = EQUIPE.map(n =>
+    `<button data-n="${n}" aria-pressed="false">${n}</button>`).join("");
+  $("#quemLista").onclick = e => {
+    const b = e.target.closest("button"); if(!b) return;
+    $("#quemLista").querySelectorAll("button").forEach(x =>
+      x.setAttribute("aria-pressed", String(x===b)));
+    $("#confirmarQuem").disabled = false;
+  };
+  $("#confirmarQuem").onclick = () => {
+    quem = $("#quemLista").querySelector('[aria-pressed="true"]').dataset.n;
+    localStorage.setItem("cda_quem", quem);
+    abrirApp();
+  };
+  $("#portaQuem").classList.remove("oculto");
+}
+
+function abrirApp(){
+  $("#portaQuem").classList.add("oculto");
+  ["#topo","#filtros","#resumo","#lista","#nav"].forEach(x=>$(x).classList.remove("oculto"));
+  if(USA_DRIVE) $("#barraDrive").classList.remove("oculto");
+  $("#nomeQuem").textContent = quem;
+  montar(); escutar(); pintar(); barraDrive();
+}
+
+function escutar(){
+  db.collection(COL).onSnapshot(s => {
+    s.forEach(d => { const b = REG.get(d.id); if(b) REG.set(d.id, {...b, ...d.data()}); });
+    if(quem) pintar();
+  }, () => toast("Sincronização pausada — os dados ficam no aparelho"));
+}
+
+/* ═══ CONTROLES ═══ */
+function montar(){
+  if($("#fEmp").options.length > 1) return;
+  DADOS.patrocinadores.map(p=>p.empresa).sort((a,b)=>a.localeCompare(b,"pt"))
+    .forEach(e => $("#fEmp").add(new Option(e,e)));
+  DADOS.cotas.forEach(c => $("#fCota").add(new Option(c,c)));
+  DADOS.contrapartidas.forEach(c => $("#fCp").add(new Option(c.length>52?c.slice(0,50)+"…":c, c)));
+
+  $("#busca").oninput = e => {
+    f.busca = e.target.value.trim().toLowerCase();
+    $("#limpar").classList.toggle("oculto", !e.target.value); pintar();
+  };
+  $("#limpar").onclick = () => { $("#busca").value=""; f.busca=""; $("#limpar").classList.add("oculto"); pintar(); };
+  $("#fEmp").onchange  = e => { f.emp  = e.target.value; pintar(); };
+  $("#fCota").onchange = e => { f.cota = e.target.value; pintar(); };
+  $("#fCp").onchange   = e => { f.cp   = e.target.value; pintar(); };
+  $("#pilulas").onclick = e => {
+    const b = e.target.closest(".pilula"); if(!b) return;
+    const on = b.getAttribute("aria-pressed")==="true";
+    b.setAttribute("aria-pressed", String(!on));
+    const k = b.dataset.f;
+    if(k==="evento") f.evento = !on;
+    else if(k==="semfoto") f.semfoto = !on;
+    else on ? f.status.delete(k) : f.status.add(k);
+    pintar();
+  };
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+    vista = b.dataset.v;
+    document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-pressed", String(x===b)));
+    pintar(); window.scrollTo(0,0);
+  });
+  $("#btnQuem").onclick = () => {
+    const o = prompt(`Você é ${quem}, na caixa ${caixa}.\n\nDigite 1 para trocar de pessoa\nDigite 2 para sair da conta`);
+    if(o === "1"){ localStorage.removeItem("cda_quem"); location.reload(); }
+    if(o === "2"){ localStorage.removeItem("cda_quem"); auth.signOut().then(()=>location.reload()); }
+  };
+  window.addEventListener("offline", ()=>$("#btnQuem").classList.add("offline"));
+  window.addEventListener("online",  ()=>$("#btnQuem").classList.remove("offline"));
+  if(!navigator.onLine) $("#btnQuem").classList.add("offline");
+}
+
+function filtrar(){
+  return [...REG.values()].filter(r => {
+    if(f.emp && r.empresa!==f.emp) return false;
+    if(f.cota && r.cota!==f.cota) return false;
+    if(f.cp && r.contrapartida!==f.cp) return false;
+    if(f.evento && !r.checavel_no_evento) return false;
+    if(f.status.size && !f.status.has(r.status)) return false;
+    if(f.semfoto && (r.fotos||0) > 0) return false;
+    if(f.busca){
+      const t = (r.empresa+" "+r.contrapartida+" "+r.sei+" "+r.cota+" "+(r.observacao||"")).toLowerCase();
+      if(!t.includes(f.busca)) return false;
+    }
+    return true;
+  }).sort((a,b) => a.empresa.localeCompare(b.empresa,"pt") || a.num-b.num);
+}
+
+function pintar(){
+  const naLista = vista==="lista";
+  ["#filtros","#resumo","#lista"].forEach(s => $(s).classList.toggle("oculto", !naLista));
+  $("#painel").classList.toggle("oculto", naLista);
+  naLista ? listar() : painel();
+}
+
+function listar(){
+  const rs = filtrar();
+  const ok = rs.filter(r=>feito(r.status)).length;
+  $("#resumo").innerHTML = `<b>${rs.length}</b> ${rs.length===1?"entrega":"entregas"} · `+
+    `<b>${ok}</b> conferida${ok===1?"":"s"} · <b>${rs.length-ok}</b> a conferir`;
+
+  if(!rs.length){
+    $("#lista").innerHTML = `<div class="vazio"><b>Nenhuma entrega encontrada</b>
+      <span>Apague a busca ou solte um filtro para ver mais itens.</span></div>`;
+    return;
+  }
+  $("#lista").innerHTML = rs.map(r => `
+    <button class="item" data-id="${r.id}">
+      <span class="txt">
+        <span class="emp">${esc(r.empresa)} · ${esc(r.cota)}</span>
+        <span class="cp">${esc(r.contrapartida)}</span>
+        <span class="pe">
+          <span class="tag ${CLS[r.status]}">${esc(r.status)}</span>
+          ${r.fotos?`<span>📷 ${r.fotos}</span>`:""}
+          ${r.conferido_por?`<span>${esc(r.conferido_por.split(" ")[0])}</span>`:""}
+          ${!r.sei?`<span style="color:var(--res);font-weight:600">sem SEI</span>`:""}
+        </span>
+      </span>
+      <span class="seta" aria-hidden="true">›</span>
+    </button>`).join("");
+  $("#lista").querySelectorAll(".item").forEach(b => b.onclick = () => abrir(b.dataset.id));
+}
+
+/* ═══ MODAL ═══ */
+async function abrir(id){
+  aberto = REG.get(id); fotosNovas = []; fotosSalvas = [];
+  const p = DADOS.patrocinadores.find(x => x.id===aberto.patrocinador_id) || {};
+
+  $("#mCota").textContent = `${aberto.cota} · ${aberto.local}`;
+  $("#mItem").textContent = aberto.contrapartida;
+  $("#mEmp").textContent  = aberto.empresa;
+  $("#mSei").value   = aberto.sei || "";
+  $("#mObs").value   = aberto.observacao || "";
+  $("#mTexto").value = aberto.contrapartida;
+
+  const av = $("#mAviso");
+  if(p.obs && /⚠|CONFIRMAR|NÃO INFORMADO|FALTA|AGUARDANDO/i.test(p.obs)){
+    av.textContent = p.obs; av.classList.remove("oculto");
+  } else av.classList.add("oculto");
+
+  $("#mStatus").innerHTML = DADOS.status_possiveis.map(s =>
+    `<button data-s="${s}" aria-pressed="${s===aberto.status}"><span class="bola"></span>${s}</button>`).join("");
+  $("#mStatus").onclick = e => {
+    const b = e.target.closest("button"); if(!b) return;
+    $("#mStatus").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x===b)));
+  };
+
+  $("#mInfo").innerHTML =
+    `<b>Estande contratado</b><br>${esc(p.estande||"—")}<br><br>`+
+    `<b>Cortesias</b> ${esc(p.cortesias||"—")}<br>`+
+    `<b>Prazo de referência</b> ${esc(aberto.deadline)}<br>`+
+    `<b>Área responsável</b> ${esc(aberto.area_responsavel)}`+
+    (aberto.conferido_por ? `<br><br><b>Última checagem</b> ${esc(aberto.conferido_por)} · ${esc(aberto.conferido_em)}` : "");
+
+  $("#modal").classList.add("aberto");
+  document.body.style.overflow = "hidden";
+
+  // as fotos só são baixadas ao abrir o item — a lista continua leve
+  if(aberto.fotos){
+    $("#mMini").innerHTML = `<div class="carregando">Carregando evidências…</div>`;
+    $("#mConta").textContent = "";
+    try{
+      const d = await db.collection(COL_FOTOS).doc(aberto.id).get();
+      const dados = d.exists ? d.data() : {};
+      if(dados.drive?.length){
+        // arquivos no Drive: baixa a prévia se estivermos conectados
+        fotosSalvas = dados.drive.map(a => ({...a, destino:"drive", previa:null}));
+        if(driveToken){
+          for(const a of fotosSalvas){
+            if(a.video) continue;
+            try{ a.previa = await baixarDoDrive(a.id); }catch(e){}
+          }
+        }
+      }else{
+        fotosSalvas = (dados.fotos || []).map(u => ({dataUrl:u, video:false, destino:"firestore"}));
+      }
+    }catch(e){ fotosSalvas = []; toast("Não deu para carregar as evidências"); }
+  }
+  thumbs();
+}
+function fechar(){ $("#modal").classList.remove("aberto"); document.body.style.overflow="";
+  aberto=null; fotosNovas=[]; fotosSalvas=[]; }
+$("#mCancelar").onclick = fechar;
+$("#modal").onclick = e => { if(e.target.id==="modal") fechar(); };
+document.addEventListener("keydown", e => { if(e.key==="Escape" && aberto) fechar(); });
+
+
+/* ═══════════════════════════════════════════════════════════════
+   GOOGLE DRIVE
+   Escopo drive.file: o app só enxerga o que ele mesmo criou.
+   Todos autorizam com o eventosoabrs@gmail.com → os arquivos
+   pertencem à mesma conta e o relatório consegue montar inteiro.
+   ═══════════════════════════════════════════════════════════════ */
+let tokenClient = null;
+
+function barraDrive(){
+  if(!USA_DRIVE) return;
+  const b = $("#barraDrive");
+  if(driveToken){
+    b.classList.add("ligado");
+    b.innerHTML = `<span>✓ <b>Drive conectado.</b> Fotos e vídeos vão para a pasta “${DRIVE_PASTA}”.</span>`;
+  }else{
+    b.classList.remove("ligado");
+    b.innerHTML = `<span><b>Drive desconectado.</b> Conecte com o eventosoabrs@gmail.com para subir foto e vídeo.</span>
+      <button id="btnDrive">Conectar</button>`;
+    $("#btnDrive").onclick = conectarDrive;
+  }
+}
+
+function conectarDrive(){
+  if(!window.google?.accounts?.oauth2){ toast("Aguarde — carregando o Google"); return; }
+  tokenClient = tokenClient || google.accounts.oauth2.initTokenClient({
+    client_id: DRIVE_CLIENT_ID,
+    scope: "https://www.googleapis.com/auth/drive.file",
+    callback: async resp => {
+      if(resp.error){ toast("Não foi possível conectar ao Drive"); return; }
+      driveToken = resp.access_token;
+      try{
+        drivePasta = await acharOuCriarPasta(DRIVE_PASTA, null);
+        toast("Drive conectado");
+      }catch(e){ driveToken = null; toast("Drive respondeu com erro — tente de novo"); }
+      barraDrive();
+    }
+  });
+  tokenClient.requestAccessToken({prompt: driveToken ? "" : "consent"});
+}
+
+/* o token do Google expira em ~1h; renova sem pedir nada ao usuário */
+function renovarToken(){
+  return new Promise((ok, falha) => {
+    if(!tokenClient) return falha();
+    tokenClient.callback = r => { if(r.error) return falha(); driveToken = r.access_token; ok(); };
+    tokenClient.requestAccessToken({prompt: ""});
+  });
+}
+
+async function driveAPI(url, opcoes = {}, tentou = false){
+  const r = await fetch(url, {...opcoes,
+    headers: {...(opcoes.headers||{}), Authorization: "Bearer " + driveToken}});
+  if(r.status === 401 && !tentou){ await renovarToken(); return driveAPI(url, opcoes, true); }
+  if(!r.ok) throw new Error("Drive " + r.status);
+  return r;
+}
+
+async function acharOuCriarPasta(nome, paiId){
+  const q = encodeURIComponent(
+    `name='${nome.replace(/'/g,"\\'")}' and mimeType='application/vnd.google-apps.folder'`+
+    ` and trashed=false${paiId ? ` and '${paiId}' in parents` : ""}`);
+  const achou = await (await driveAPI(
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`)).json();
+  if(achou.files?.length) return achou.files[0].id;
+
+  const criou = await (await driveAPI("https://www.googleapis.com/drive/v3/files", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({name: nome, mimeType: "application/vnd.google-apps.folder",
+                          ...(paiId ? {parents:[paiId]} : {})})
+  })).json();
+  return criou.id;
+}
+
+/* uma subpasta por patrocinador, para dar pra navegar no Drive sem o app */
+async function pastaDaEmpresa(empresa){
+  if(driveSubpastas.has(empresa)) return driveSubpastas.get(empresa);
+  const id = await acharOuCriarPasta(empresa, drivePasta);
+  driveSubpastas.set(empresa, id);
+  return id;
+}
+
+function nomeArquivo(reg, ext){
+  const limpo = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+                       .replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48);
+  const d = new Date(), p = n => String(n).padStart(2,"0");
+  const carimbo = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`;
+  return `${limpo(reg.empresa).toUpperCase()}__${limpo(reg.contrapartida)}__${carimbo}.${ext}`;
+}
+
+async function subirParaDrive(blob, nome, empresa){
+  const pai = await pastaDaEmpresa(empresa);
+  const meta = {name: nome, parents: [pai]};
+  const corpo = new FormData();
+  corpo.append("metadata", new Blob([JSON.stringify(meta)], {type:"application/json"}));
+  corpo.append("file", blob);
+  const r = await driveAPI(
+    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink",
+    {method:"POST", body: corpo});
+  return await r.json();   // { id, name, webViewLink }
+}
+
+/* baixa a imagem do Drive e devolve data-URL, para o PDF */
+async function baixarDoDrive(fileId){
+  const r = await driveAPI(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+  const blob = await r.blob();
+  return await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(blob); });
+}
+
+/* ═══ FIM DO MÓDULO DRIVE ═══ */
+
+/* ═══ FOTOS ═══ */
+$("#mCam").onchange = e => somar(e.target);
+$("#mGal").onchange = e => somar(e.target);
+
+async function somar(input){
+  const limite = driveToken ? 99 : MAX_FOTOS;
+  for(const arq of input.files){
+    if(fotosSalvas.length + fotosNovas.length >= limite){
+      toast(`Máximo de ${MAX_FOTOS} fotos por item sem o Drive`); break;
+    }
+    const video = arq.type.startsWith("video");
+    if(video && !driveToken){ toast("Vídeo só com o Drive conectado"); continue; }
+    if(!video && !arq.type.startsWith("image")){ toast("Arquivo não suportado"); continue; }
+
+    if(driveToken){
+      const blob = video ? arq : await encolherBlob(arq, MAX_PX_DRIVE, QUALIDADE_DRIVE);
+      fotosNovas.push({ blob, video, previa: URL.createObjectURL(blob), destino:"drive" });
+    }else{
+      fotosNovas.push({ dataUrl: await encolherDataURL(arq), video:false, destino:"firestore" });
+    }
+  }
+  input.value = ""; thumbs();
+}
+
+function desenhar(arq, maxPx){
+  return new Promise((ok, falha) => {
+    const img = new Image(), u = URL.createObjectURL(arq);
+    img.onload = () => {
+      const k = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c);
+    };
+    img.onerror = () => falha();
+    img.src = u;
+  });
+}
+
+async function encolherBlob(arq, maxPx, q){
+  try{
+    const c = await desenhar(arq, maxPx);
+    return await new Promise(ok => c.toBlob(b => ok(b || arq), "image/jpeg", q));
+  }catch(e){ return arq; }
+}
+
+/* sem Drive: aperta até caber no orçamento de 1 MB do documento */
+async function encolherDataURL(arq){
+  try{
+    const c = await desenhar(arq, MAX_PX);
+    let q = QUALIDADE, url = c.toDataURL("image/jpeg", q);
+    while(url.length > TETO_BYTES/MAX_FOTOS && q > 0.3){ q -= 0.08; url = c.toDataURL("image/jpeg", q); }
+    return url;
+  }catch(e){ return ""; }
+}
+
+function thumbs(){
+  const total = fotosSalvas.length + fotosNovas.length;
+  const cheio = !driveToken && total >= MAX_FOTOS;
+  $("#lbCam").classList.toggle("cheio", cheio);
+  $("#lbGal").classList.toggle("cheio", cheio);
+
+  $("#mConta").textContent = driveToken
+    ? (total ? `${total} arquivo${total>1?"s":""} · vão para a pasta ${aberto.empresa} no Drive`
+             : "Foto e vídeo, à vontade — vão para o Drive")
+    : (total ? `${total} de ${MAX_FOTOS} fotos`
+             : `Até ${MAX_FOTOS} fotos. Conecte o Drive para liberar vídeo.`);
+
+  const cel = (src, video, botao, marca) =>
+    `<div class="q">${video ? `<video src="${src}" muted playsinline></video>`
+                            : `<img src="${src}" alt="Evidência">`}
+      ${botao}${marca}</div>`;
+
+  $("#mMini").innerHTML =
+    fotosSalvas.map((m,i) => cel(m.previa || m.dataUrl, m.video,
+      `<button class="x" data-s="${i}" aria-label="Remover evidência ${i+1}">✕</button>`,
+      m.video ? `<span class="nova">vídeo</span>` : "")).join("") +
+    fotosNovas.map((m,i) => cel(m.previa || m.dataUrl, m.video,
+      `<button class="x" data-n="${i}" aria-label="Remover nova evidência">✕</button>`,
+      `<span class="nova">${m.video ? "vídeo novo" : "nova"}</span>`)).join("");
+
+  $("#mMini").onclick = e => {
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.s !== undefined) fotosSalvas.splice(+b.dataset.s, 1);
+    else fotosNovas.splice(+b.dataset.n, 1);
+    thumbs();
+  };
+}
+
+/* ═══ SALVAR ═══ */
+$("#mSalvar").onclick = async () => {
+  const btn = $("#mSalvar"); btn.disabled = true;
+  const id = aberto.id, empresa = aberto.empresa, qtd = fotosNovas.length;
+
+  const r = {
+    ...aberto,
+    status:        $("#mStatus").querySelector('[aria-pressed="true"]')?.dataset.s || aberto.status,
+    sei:           $("#mSei").value.trim(),
+    observacao:    $("#mObs").value.trim(),
+    contrapartida: $("#mTexto").value.trim() || aberto.contrapartida,
+    conferido_por: quem,
+    conferido_caixa: caixa,
+    conferido_em:  new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})
+  };
+  delete r.midias;
+
+  try{
+    let doc = null;
+
+    if(driveToken){
+      // ── sobe os arquivos novos para o Drive ──
+      const enviados = fotosSalvas.filter(m => m.destino==="drive").map(m => ({
+        id:m.id, nome:m.nome, video:!!m.video, link:m.link, por:m.por, em:m.em
+      }));
+      for(let i=0; i<fotosNovas.length; i++){
+        btn.textContent = `Enviando ${i+1}/${fotosNovas.length}…`;
+        const m = fotosNovas[i];
+        const nome = nomeArquivo(r, m.video ? "mp4" : "jpg");
+        const arq = await subirParaDrive(m.blob, nome, empresa);
+        enviados.push({id:arq.id, nome:arq.name, video:m.video,
+                       link:arq.webViewLink, por:quem, em:r.conferido_em});
+      }
+      r.fotos = enviados.length;
+      doc = enviados.length ? {drive: enviados, por: quem, em: r.conferido_em} : null;
+
+    }else{
+      // ── sem Drive: base64 no Firestore, com teto de 1 MB ──
+      btn.textContent = "Salvando…";
+      const urls = [...fotosSalvas.map(m=>m.dataUrl), ...fotosNovas.map(m=>m.dataUrl)].filter(Boolean);
+      if(urls.reduce((s,u)=>s+u.length,0) > TETO_BYTES){
+        toast("Fotos pesadas demais — remova uma e salve de novo");
+        btn.disabled = false; btn.textContent = "Salvar checagem"; return;
+      }
+      r.fotos = urls.length;
+      doc = urls.length ? {fotos: urls, por: quem, em: r.conferido_em} : null;
+    }
+
+    const lote = db.batch();
+    lote.set(db.collection(COL).doc(id), r, {merge:true});
+    doc ? lote.set(db.collection(COL_FOTOS).doc(id), doc)
+        : lote.delete(db.collection(COL_FOTOS).doc(id));
+    await lote.commit();
+
+    REG.set(id, r);
+    toast(qtd ? `Salvo com ${qtd} evidência${qtd>1?"s":""}` : "Checagem salva");
+
+  }catch(e){
+    // o registro é salvo mesmo assim; só as evidências ficam para trás
+    r.fotos = aberto.fotos || 0;
+    REG.set(id, r);
+    try{ await db.collection(COL).doc(id).set(r, {merge:true}); }catch(_){}
+    toast(qtd ? "Sem rede — o status salvou, mas refaça as fotos" : "Sem rede — salvo no aparelho");
+  }
+
+  btn.disabled = false; btn.textContent = "Salvar checagem";
+  fechar(); pintar();
+};
+
+/* ═══ PAINEL ═══ */
+function painel(){
+  const t = [...REG.values()];
+  const c = s => t.filter(r=>r.status===s).length;
+  const comFoto = t.filter(r=>(r.fotos||0)>0).length;
+  const semSei  = new Set(t.filter(r=>!r.sei).map(r=>r.empresa));
+  const emps = DADOS.patrocinadores.map(p => {
+    const its = t.filter(r => r.patrocinador_id===p.id);
+    const ok = its.filter(r=>feito(r.status)).length;
+    return {nome:p.empresa, cota:p.cota, ok, tot:its.length, pct: Math.round(ok/its.length*100)};
+  }).sort((a,b)=> a.pct-b.pct || a.nome.localeCompare(b.nome,"pt"));
+
+  $("#painel").innerHTML = `
+  <div class="bloco">
+    <h3>${t.length} entregas contratadas</h3>
+    <div class="nums">
+      <div class="n1"><b>${c("Entregue")}</b><span>Entregues</span></div>
+      <div class="n2"><b>${c("Em andamento")}</b><span>Em andamento</span></div>
+      <div class="n3"><b>${c("Entregue com ressalva")}</b><span>Com ressalva</span></div>
+      <div class="n4"><b>${c("Pendente")}</b><span>A conferir</span></div>
+    </div>
+    <p class="dica">${comFoto} de ${t.length} itens já têm foto de evidência.
+    ${semSei.size ? `<br><b style="color:var(--res)">${semSei.size} empresas seguem sem número de SEI.</b>` : ""}</p>
+  </div>
+  <div class="bloco">
+    <h3>Por patrocinador — do mais atrasado ao mais adiantado</h3>
+    <table class="rank">${emps.map(e=>`<tr>
+      <td><div class="nm">${esc(e.nome)}</div><div class="ct">${esc(e.cota)}</div>
+        <div class="barra"><i style="width:${e.pct}%"></i></div></td>
+      <td>${e.ok}/${e.tot}</td></tr>`).join("")}
+    </table>
+  </div>
+  <div class="bloco">
+    <h3>Gerar relatório</h3>
+    <div class="acoes">
+      <button id="btnPdf">Relatório com fotos (PDF)</button>
+      <button id="btnCsv" class="sec">Planilha de base (CSV)</button>
+    </div>
+    <p class="dica">O PDF baixa as fotos de todos os itens antes de montar — leve alguns segundos e
+    faça isso com boa conexão. Vale gerar um PDF ao fim de cada dia do evento.</p>
+  </div>`;
+  $("#btnCsv").onclick = csv;
+  $("#btnPdf").onclick = pdf;
+}
+
+function csv(){
+  const cols = ["empresa","cota","local","num","contrapartida","area_responsavel","deadline",
+                "status","sei","conferido_por","conferido_caixa","conferido_em","observacao","fotos"];
+  const linhas = [...REG.values()]
+    .sort((a,b)=>a.empresa.localeCompare(b.empresa,"pt")||a.num-b.num)
+    .map(r => cols.map(k => `"${String(r[k] ?? "").replace(/"/g,'""')}"`).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF"+cols.join(",")+"\n"+linhas.join("\n")],{type:"text/csv"}));
+  a.download = `entregas-cda2026-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast("CSV baixado");
+}
+
+async function pdf(){
+  const b = $("#btnPdf"); b.disabled = true;
+  const t = [...REG.values()];
+  const comEvid = t.filter(r => (r.fotos||0) > 0);
+  const mapa = new Map();   // id do registro → [{src, video}]
+
+  try{
+    for(let i=0; i<comEvid.length; i++){
+      b.textContent = `Buscando evidências… ${i+1}/${comEvid.length}`;
+      const d = await db.collection(COL_FOTOS).doc(comEvid[i].id).get();
+      if(!d.exists) continue;
+      const dados = d.data();
+
+      if(dados.drive?.length){
+        const itens = [];
+        for(const a of dados.drive){
+          if(a.video){ itens.push({video:true, link:a.link, nome:a.nome}); continue; }
+          if(!driveToken) continue;
+          try{ itens.push({src: await baixarDoDrive(a.id), nome:a.nome}); }catch(e){}
+        }
+        mapa.set(comEvid[i].id, itens);
+      }else if(dados.fotos?.length){
+        mapa.set(comEvid[i].id, dados.fotos.map(u => ({src:u})));
+      }
+    }
+  }catch(e){ toast("Algumas evidências não vieram — gerando mesmo assim"); }
+
+  if(USA_DRIVE && !driveToken && comEvid.length)
+    toast("Conecte o Drive para que as fotos apareçam no PDF");
+
+  const secoes = DADOS.patrocinadores.map(p => {
+    const its = t.filter(r=>r.patrocinador_id===p.id).sort((a,b)=>a.num-b.num);
+    if(!its.length) return "";
+    const ok = its.filter(r=>feito(r.status)).length;
+    return `<section><h2>${esc(p.empresa)} <small>${esc(p.cota)} · ${ok}/${its.length} conferidos</small></h2>
+      <p class="sei"><b>SEI:</b> ${esc(p.sei || "— não informado —")}</p>
+      <table><tr><th>Contrapartida</th><th>Status</th><th>Conferido por</th><th>Evidência</th></tr>
+      ${its.map(r=>`<tr>
+        <td>${esc(r.contrapartida)}${r.observacao?`<br><i>${esc(r.observacao)}</i>`:""}</td>
+        <td class="s">${esc(r.status)}</td>
+        <td>${esc(r.conferido_por||"—")}<br><small>${esc(r.conferido_caixa||"")}</small>
+            <br><small>${esc(r.conferido_em||"")}</small></td>
+        <td class="ev">${(mapa.get(r.id)||[]).map(m => m.video
+            ? `<a class="vid" href="${m.link}">▶ vídeo</a>`
+            : `<img src="${m.src}">`).join("")}</td></tr>`).join("")}
+      </table></section>`;
+  }).join("");
+
+  const w = window.open("","_blank");
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+  <title>Relatório de entregas — Cidade da Advocacia 2026</title><style>
+  @page{margin:16mm}
+  body{font:11pt/1.5 Arial,sans-serif;color:#111C2B;margin:0}
+  .cab{border-bottom:2px solid #0F2340;padding-bottom:10px;margin-bottom:22px}
+  h1{font-size:18pt;margin:0 0 4px} .cab p{margin:0;color:#4E5C72;font-size:10pt}
+  section{page-break-inside:avoid;margin-bottom:22px}
+  h2{font-size:13pt;margin:0 0 4px;border-left:4px solid #0F2340;padding-left:9px}
+  h2 small{font-weight:400;color:#4E5C72;font-size:9.5pt}
+  .sei{margin:0 0 8px 13px;font-size:10pt;color:#4E5C72}
+  table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  th{background:#EEF1F5;text-align:left;padding:6px 8px;border:1px solid #CBD4E1;font-size:8.5pt;text-transform:uppercase}
+  td{padding:6px 8px;border:1px solid #CBD4E1;vertical-align:top}
+  td.s{white-space:nowrap;font-weight:700;width:92px}
+  td i{color:#6B4200;font-size:9pt} td small{color:#4E5C72;font-size:8pt}
+  .ev{width:150px} .ev img{width:68px;height:68px;object-fit:cover;margin:1px;border-radius:3px}
+  .vid{display:inline-block;padding:5px 9px;margin:1px;background:#EEF1F5;border:1px solid #CBD4E1;
+       border-radius:4px;font-size:8.5pt;color:#0F2340;text-decoration:none}
+  </style></head><body>
+  <div class="cab"><h1>Relatório de entregas de contrapartidas</h1>
+  <p>Cidade da Advocacia 2026 · 04 a 08 de agosto · Cais Embarcadero, Porto Alegre<br>
+  Emitido por ${esc(quem)} (${esc(caixa)}) em ${new Date().toLocaleString("pt-BR")}</p></div>${secoes}</body></html>`);
+  w.document.close();
+  b.disabled = false; b.textContent = "Relatório com fotos (PDF)";
+  setTimeout(()=>w.print(), 900);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "Entregas · Cidade da Advocacia 2026",
+  "short_name": "Entregas CDA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1B2D",
+  "theme_color": "#0F1B2D",
+  "icons": []
+}
