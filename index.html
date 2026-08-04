@@ -273,6 +273,11 @@ nav button[aria-pressed="true"]{color:var(--azul);box-shadow:inset 0 3px 0 var(-
 <div class="resumo oculto" id="resumo"></div>
 <main id="lista" class="oculto"></main>
 <div class="pg oculto" id="painel"></div>
+<div class="pg oculto" id="coletivas"></div>
+<div class="pg oculto" id="cotas"></div>
+<div class="pg oculto" id="telas"></div>
+<div class="pg oculto" id="agenda"></div>
+<div class="pg oculto" id="operac"></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mItem">
   <div class="cx">
@@ -317,9 +322,14 @@ nav button[aria-pressed="true"]{color:var(--azul);box-shadow:inset 0 3px 0 var(-
   </div>
 </div>
 
-<nav class="oculto" id="nav">
+<nav class="oculto" id="nav" style="overflow-x:auto">
   <button data-v="lista" aria-pressed="true"><b>☑</b>Conferir</button>
-  <button data-v="painel" aria-pressed="false"><b>▤</b>Painel e relatório</button>
+  <button data-v="coletivas" aria-pressed="false"><b>◱</b>Coletivas</button>
+  <button data-v="cotas" aria-pressed="false"><b>▧</b>Cotas</button>
+  <button data-v="telas" aria-pressed="false"><b>▷</b>Telas</button>
+  <button data-v="agenda" aria-pressed="false"><b>◷</b>Agenda</button>
+  <button data-v="operac" aria-pressed="false"><b>⚑</b>Operac.</button>
+  <button data-v="painel" aria-pressed="false"><b>▤</b>Painel</button>
 </nav>
 
 <div class="aviso-t" id="toast" role="status"></div>
@@ -358,7 +368,7 @@ const DRIVE_PASTA = "Entregas CDA 2026"; // pasta criada na raiz do Drive
 /* ═══════════════════════════════════════════════════════════════
    QUEM CONFERE EM CAMPO — aparece na tela após o login.
    ═══════════════════════════════════════════════════════════════ */
-const EQUIPE = ["Ariadne", "Renato", "Karen"];
+const EQUIPE = ["Ariadne", "Renato", "Silvia"];
 
 /* Sem Drive: fotos em base64 no Firestore (limite de 1 MB por documento). */
 const MAX_FOTOS = 4, MAX_PX = 1000, QUALIDADE = 0.60, TETO_BYTES = 850000;
@@ -501,6 +511,7 @@ function montar(){
 
 function filtrar(){
   return [...REG.values()].filter(r => {
+    if(r.grupo==="operacional") return false;
     if(f.emp && r.empresa!==f.emp) return false;
     if(f.cota && r.cota!==f.cota) return false;
     if(f.cp && r.contrapartida!==f.cp) return false;
@@ -517,9 +528,9 @@ function filtrar(){
 
 function pintar(){
   const naLista = vista==="lista";
-  ["#filtros","#resumo","#lista"].forEach(s => $(s).classList.toggle("oculto", !naLista));
-  $("#painel").classList.toggle("oculto", naLista);
-  naLista ? listar() : painel();
+  ["#filtros","#resumo"].forEach(s => $(s).classList.toggle("oculto", !naLista));
+  ["lista","painel","coletivas","cotas","telas","agenda","operac"].forEach(v => $("#"+v).classList.toggle("oculto", vista!==v));
+  ({lista:listar, painel:painel, coletivas:renderColetivas, cotas:renderCotas, telas:renderTelas, agenda:renderAgenda, operac:renderOperac}[vista] || listar)();
 }
 
 function listar(){
@@ -1011,11 +1022,285 @@ async function pdf(){
   </style></head><body>
   <div class="cab"><h1>Relatório de entregas de contrapartidas</h1>
   <p>Cidade da Advocacia 2026 · 04 a 08 de agosto · Cais Embarcadero, Porto Alegre<br>
-  Emitido por ${esc(quem)} (${esc(caixa)}) em ${new Date().toLocaleString("pt-BR")}</p></div>${secoes}</body></html>`);
+  Emitido por ${esc(quem)} (${esc(caixa)}) em ${new Date().toLocaleString("pt-BR")}</p></div>${secoes}
+<style>
+#nav{scrollbar-width:none} #nav::-webkit-scrollbar{display:none}
+#nav button{flex:0 0 auto}
+.vw{padding:12px 12px 90px;max-width:820px;margin:0 auto}
+.vwh{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#0E3A5D;margin:14px 2px 8px;display:flex;align-items:center;gap:8px}
+.crt{background:#fff;border:1px solid #E4E0D8;border-radius:12px;padding:0;overflow:hidden;margin-bottom:9px}
+.crt>button.hd{width:100%;border:none;background:#fff;padding:12px 14px;display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;font:inherit}
+.crt .bd{padding:0 14px 12px}
+.li{display:flex;gap:8px;font-size:12.5px;color:#374151;line-height:1.4;padding:2px 0}
+.badge{font-size:10px;font-weight:700;color:#fff;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.rowbtn{width:100%;text-align:left;border:1px solid #E4E0D8;border-radius:10px;background:#fff;padding:10px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:center;cursor:pointer;font:inherit}
+.mini2{font-size:11px;color:#6B7280}
+.lotebtn{border:none;border-radius:9px;background:#2E9E5B;color:#fff;font-weight:700;font-size:12.5px;padding:8px 12px;cursor:pointer;margin-left:auto}
+</style>
+<script>
+const COTA_COR={"ALPHA":"#C0392B","BETA":"#3A3A3A","GAMMA":"#8A5A2B","JUSTIÇA":"#2E9E5B","PRESENÇA":"#2F6FB0","STARTUP":"#D9A400","ATIVAÇÃO BOOK":"#E8833A"};
+function cc(c){return COTA_COR[c]||"#888";}
+function assinCota(c){const p=DADOS.patrocinadores.find(x=>x.cota===c);return p?(p.assinatura||""):"";}
+function corAssin(a){return /Master/.test(a)?"#0E3A5D":/Oferecimento/.test(a)?"#B8860B":/Premium/.test(a)?"#2F6FB0":"#9AA6B2";}
+function statusCor(s){return {"Pendente":"#9AA1A9","Em andamento":"#D9A400","Entregue":"#2E9E5B","Entregue com ressalva":"#C77A15","Não aplicável":"#6B7280"}[s]||"#9AA1A9";}
+function regsDe(pid){return [...REG.values()].filter(r=>r.patrocinador_id===pid);}
+
+const AREAS=[["Cidade da Advocacia",["JUSTIÇA","PRESENÇA"]],["Praça do Futuro",["ALPHA","BETA","GAMMA","STARTUP"]],["Mídia e permutas",["ATIVAÇÃO BOOK"]]];
+let cotaAberta=null;
+function renderCotas(){
+  let h='<div class="vw">';
+  AREAS.forEach(([area,cotas])=>{
+    const pres=cotas.filter(c=>DADOS.patrocinadores.some(p=>p.cota===c));
+    if(!pres.length) return;
+    h+=`<div class="vwh"><span style="width:9px;height:9px;border-radius:2px;background:${area==="Praça do Futuro"?"#D9A400":area==="Cidade da Advocacia"?"#2F6FB0":"#8A7A5A"}"></span>${area}</div>`;
+    pres.forEach(c=>{
+      const sps=DADOS.patrocinadores.filter(p=>p.cota===c);
+      const a=assinCota(c), op=cotaAberta===c;
+      const m={}; sps.forEach(p=>regsDe(p.id).forEach(r=>{if(r.grupo==="operacional")return;const k=r.contrapartida.replace(/\s+/g," ").trim().slice(0,90);m[k]=(m[k]||0)+1;}));
+      const itens=Object.entries(m).sort((x,y)=>y[1]-x[1]);
+      h+=`<div class="crt" style="border-left:4px solid ${cc(c)}">
+        <button class="hd" onclick="cotaAberta=cotaAberta==='${c}'?null:'${c}';renderCotas()">
+          <span style="width:12px;height:12px;border-radius:50%;background:${cc(c)}"></span>
+          <b style="font-size:14.5px;color:#12283A">${esc(c)}</b>
+          ${a?`<span class="badge" style="background:${corAssin(a)}">${esc(a.replace("Patrocínio ",""))}</span>`:""}
+          <span class="mini2">${sps.length}</span><span style="flex:1"></span><span class="mini2">${op?"▲":"▼"}</span>
+        </button>
+        ${op?`<div class="bd"><div class="mini2" style="margin-bottom:8px">${sps.map(p=>esc(p.empresa)).join(" · ")}</div>
+          ${itens.map(([d,n])=>`<div class="li"><span style="color:#B8B2A4">•</span><span style="flex:1">${esc(d)}</span>${n>1?`<span class="mini2">×${n}</span>`:""}</div>`).join("")}</div>`:""}
+      </div>`;
+    });
+  });
+  $("#cotas").innerHTML=h+'</div>';
+}
+
+function renderTelas(){
+  const g={}; [...REG.values()].forEach(r=>{if(r.tela){(g[r.tela]=g[r.tela]||[]).push(r);}});
+  const ordem=["Telão Principal","Telão Praça do Futuro","TVs Cidade da Advocacia","Telão + TVs internas","Telão / LED","Tela (verificar)"];
+  const ks=Object.keys(g).sort((a,b)=>ordem.indexOf(a)-ordem.indexOf(b));
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Quem aparece em cada tela. Toque para conferir o vídeo.</div>';
+  ks.forEach(t=>{
+    h+=`<div class="crt"><div class="hd" style="cursor:default"><b style="font-size:13.5px;color:#0E3A5D">📺 ${esc(t)}</b><span class="mini2">${g[t].length}</span></div><div class="bd">`;
+    g[t].sort((a,b)=>a.empresa.localeCompare(b.empresa,"pt")).forEach(r=>{
+      const dur=(r.contrapartida.match(/\b(60|30|15)\b/)||[])[0];
+      h+=`<button class="rowbtn" onclick="abrir('${r.id}')"><span style="width:8px;height:8px;border-radius:50%;background:${cc(r.cota)}"></span><b style="font-size:12.5px">${esc(r.empresa)}</b>${dur?`<span class="mini2">${dur}"</span>`:""}<span style="flex:1"></span><span class="badge" style="background:${statusCor(r.status)}">${esc(r.status)}</span></button>`;
+    });
+    h+='</div></div>';
+  });
+  $("#telas").innerHTML=h+'</div>';
+}
+
+function renderAgenda(){
+  const ag=[...REG.values()].filter(r=>r.agendado).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||(a.hora||"").localeCompare(b.hora||""));
+  const naoAg=[...REG.values()].filter(r=>!r.agendado && /workshop|pitch|live demo/i.test(r.contrapartida));
+  const grp={}; ag.forEach(r=>{(grp[r.data||"?"]=grp[r.data||"?"]||[]).push(r);});
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Workshops, pitchs e live demos pela programação. Toque para conferir.</div>';
+  Object.keys(grp).forEach(d=>{
+    h+=`<div class="vwh">${esc(d)}</div>`;
+    grp[d].forEach(r=>{
+      h+=`<button class="rowbtn" onclick="abrir('${r.id}')">
+        <b style="font-size:14px;color:#12283A;min-width:42px">${esc(r.hora||"")}</b>
+        <span style="flex:1"><span style="display:block"><span class="badge" style="background:#2F6FB0">${esc(r.tipoCrono||"")}</span> <b style="font-size:12.5px">${esc(r.empresa)}</b></span>
+        <span class="mini2" style="display:block;margin-top:2px">${esc(r.titulo||r.contrapartida)}</span>
+        <span class="mini2" style="display:block">📍 ${esc(r.palco||"")}</span></span>
+        <span class="badge" style="background:${statusCor(r.status)}">●</span></button>`;
+    });
+  });
+  if(naoAg.length){ h+=`<div class="vwh" style="color:#8A6D2B">Sem horário na programação (${naoAg.length})</div>`;
+    naoAg.forEach(r=>{ h+=`<button class="rowbtn" onclick="abrir('${r.id}')"><b style="font-size:12.5px">${esc(r.empresa)}</b><span class="mini2">${esc(r.contrapartida.slice(0,40))}</span></button>`; }); }
+  $("#agenda").innerHTML=h+'</div>';
+}
+
+function renderOperac(){
+  const ops=[...REG.values()].filter(r=>r.grupo==="operacional");
+  const byEmp={}; ops.forEach(r=>{(byEmp[r.empresa]=byEmp[r.empresa]||[]).push(r);});
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Credencial (todos), máquina de bipes (leads), formulário de estacionamento e sampling. Toque para marcar.</div>';
+  Object.keys(byEmp).sort((a,b)=>a.localeCompare(b,"pt")).forEach(e=>{
+    h+=`<div class="crt"><div class="hd" style="cursor:default"><b style="font-size:13px">${esc(e)}</b></div><div class="bd">`;
+    byEmp[e].forEach(r=>{ const done=feito(r.status);
+      h+=`<button class="rowbtn" onclick="abrir('${r.id}')" style="border-color:${done?"#BFE3CC":"#E4E0D8"};background:${done?"#F0FAF3":"#fff"}"><span style="width:20px;height:20px;border-radius:6px;border:2px solid ${done?"#2E9E5B":"#CBD3DA"};background:${done?"#2E9E5B":"#fff"};color:#fff;display:grid;place-items:center;font-size:13px">${done?"✓":""}</span><span style="flex:1;font-size:12.5px">${esc(r.contrapartida.replace("⚑ ",""))}</span>${r.conferido_por?`<span class="mini2">${esc(r.conferido_por.split(" ")[0])}</span>`:""}</button>`;
+    });
+    h+='</div></div>';
+  });
+  $("#operac").innerHTML=h+'</div>';
+}
+
+function catColetiva(cp){const s=cp.toLowerCase();
+  if(/v[íi]deo|tv|tel[ãa]o|exibi|filme/.test(s))return "Vídeos / telas";
+  if(/cita[çc]/.test(s))return "Citação no cerimonial";
+  if(/fundo de palco/.test(s))return "Fundo de palco";
+  if(/hotsite|site do evento/.test(s))return "Hotsite / site";
+  if(/p[óo]rtico|lounge/.test(s))return "Pórtico / lounge";
+  if(/instagram|redes sociais|post/.test(s))return "Redes sociais";
+  if(/newsletter|e-?mail/.test(s))return "Newsletter / e-mail";
+  if(/contracapa|guia|an[úu]ncio|selo|branded/.test(s))return "Guia do evento";
+  if(/backdrop|windflag|windbanner|crach|certificado|credenciais/.test(s))return "Peças (backdrop/crachá)";
+  if(/release/.test(s))return "Release imprensa";
+  if(/spot|r[áa]dio/.test(s))return "Rádio";
+  return "Outras coletivas";
+}
+async function marcarLote(ids){
+  if(!confirm("Marcar todos estes itens como Entregue?"))return;
+  const lote=db.batch(); const em=new Date().toISOString();
+  ids.forEach(id=>{const r=REG.get(id); if(!r)return; r.status="Entregue"; r.conferido_por=quem; r.conferido_em=em; REG.set(id,r); lote.set(db.collection(COL).doc(id),r,{merge:true});});
+  try{ await lote.commit(); toast("Categoria conferida"); }catch(e){ toast("Sem rede — salvo no aparelho"); }
+  renderColetivas();
+}
+function renderColetivas(){
+  const cols=[...REG.values()].filter(r=>r.coletivo && r.grupo!=="operacional");
+  const cat={}; cols.forEach(r=>{const c=catColetiva(r.contrapartida);(cat[c]=cat[c]||[]).push(r);});
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Itens que se repetem em vários patrocinadores. Confira <b>uma vez</b> por categoria — o botão marca todos. O hotsite já pode ser dado como feito (todos estão no site).</div>';
+  Object.keys(cat).sort().forEach(c=>{
+    const rs=cat[c]; const ok=rs.filter(r=>feito(r.status)).length;
+    h+=`<div class="crt"><div class="hd" style="cursor:default"><b style="font-size:13px">${esc(c)}</b><span class="mini2">${ok}/${rs.length}</span>
+      <button class="lotebtn" onclick='marcarLote(${JSON.stringify(rs.map(r=>r.id))})'>Marcar tudo</button></div>
+      <div class="bd">${rs.sort((a,b)=>a.empresa.localeCompare(b.empresa,"pt")).map(r=>`<div class="li"><span class="badge" style="background:${statusCor(r.status)};min-width:8px">&nbsp;</span><span style="flex:1">${esc(r.empresa)} — ${esc(r.contrapartida.slice(0,50))}</span></div>`).join("")}</div></div>`;
+  });
+  $("#coletivas").innerHTML=h+'</div>';
+}
+</script>
+
+</body></html>`);
   w.document.close();
   b.disabled = false; b.textContent = "Relatório com fotos (PDF)";
   setTimeout(()=>w.print(), 900);
 }
 </script>
+
+<style>
+#nav{scrollbar-width:none} #nav::-webkit-scrollbar{display:none}
+#nav button{flex:0 0 auto}
+.vw{padding:12px 12px 90px;max-width:820px;margin:0 auto}
+.vwh{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#0E3A5D;margin:14px 2px 8px;display:flex;align-items:center;gap:8px}
+.crt{background:#fff;border:1px solid #E4E0D8;border-radius:12px;padding:0;overflow:hidden;margin-bottom:9px}
+.crt>button.hd{width:100%;border:none;background:#fff;padding:12px 14px;display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;font:inherit}
+.crt .bd{padding:0 14px 12px}
+.li{display:flex;gap:8px;font-size:12.5px;color:#374151;line-height:1.4;padding:2px 0}
+.badge{font-size:10px;font-weight:700;color:#fff;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.rowbtn{width:100%;text-align:left;border:1px solid #E4E0D8;border-radius:10px;background:#fff;padding:10px 12px;margin-bottom:7px;display:flex;gap:10px;align-items:center;cursor:pointer;font:inherit}
+.mini2{font-size:11px;color:#6B7280}
+.lotebtn{border:none;border-radius:9px;background:#2E9E5B;color:#fff;font-weight:700;font-size:12.5px;padding:8px 12px;cursor:pointer;margin-left:auto}
+</style>
+<script>
+const COTA_COR={"ALPHA":"#C0392B","BETA":"#3A3A3A","GAMMA":"#8A5A2B","JUSTIÇA":"#2E9E5B","PRESENÇA":"#2F6FB0","STARTUP":"#D9A400","ATIVAÇÃO BOOK":"#E8833A"};
+function cc(c){return COTA_COR[c]||"#888";}
+function assinCota(c){const p=DADOS.patrocinadores.find(x=>x.cota===c);return p?(p.assinatura||""):"";}
+function corAssin(a){return /Master/.test(a)?"#0E3A5D":/Oferecimento/.test(a)?"#B8860B":/Premium/.test(a)?"#2F6FB0":"#9AA6B2";}
+function statusCor(s){return {"Pendente":"#9AA1A9","Em andamento":"#D9A400","Entregue":"#2E9E5B","Entregue com ressalva":"#C77A15","Não aplicável":"#6B7280"}[s]||"#9AA1A9";}
+function regsDe(pid){return [...REG.values()].filter(r=>r.patrocinador_id===pid);}
+
+const AREAS=[["Cidade da Advocacia",["JUSTIÇA","PRESENÇA"]],["Praça do Futuro",["ALPHA","BETA","GAMMA","STARTUP"]],["Mídia e permutas",["ATIVAÇÃO BOOK"]]];
+let cotaAberta=null;
+function renderCotas(){
+  let h='<div class="vw">';
+  AREAS.forEach(([area,cotas])=>{
+    const pres=cotas.filter(c=>DADOS.patrocinadores.some(p=>p.cota===c));
+    if(!pres.length) return;
+    h+=`<div class="vwh"><span style="width:9px;height:9px;border-radius:2px;background:${area==="Praça do Futuro"?"#D9A400":area==="Cidade da Advocacia"?"#2F6FB0":"#8A7A5A"}"></span>${area}</div>`;
+    pres.forEach(c=>{
+      const sps=DADOS.patrocinadores.filter(p=>p.cota===c);
+      const a=assinCota(c), op=cotaAberta===c;
+      const m={}; sps.forEach(p=>regsDe(p.id).forEach(r=>{if(r.grupo==="operacional")return;const k=r.contrapartida.replace(/\s+/g," ").trim().slice(0,90);m[k]=(m[k]||0)+1;}));
+      const itens=Object.entries(m).sort((x,y)=>y[1]-x[1]);
+      h+=`<div class="crt" style="border-left:4px solid ${cc(c)}">
+        <button class="hd" onclick="cotaAberta=cotaAberta==='${c}'?null:'${c}';renderCotas()">
+          <span style="width:12px;height:12px;border-radius:50%;background:${cc(c)}"></span>
+          <b style="font-size:14.5px;color:#12283A">${esc(c)}</b>
+          ${a?`<span class="badge" style="background:${corAssin(a)}">${esc(a.replace("Patrocínio ",""))}</span>`:""}
+          <span class="mini2">${sps.length}</span><span style="flex:1"></span><span class="mini2">${op?"▲":"▼"}</span>
+        </button>
+        ${op?`<div class="bd"><div class="mini2" style="margin-bottom:8px">${sps.map(p=>esc(p.empresa)).join(" · ")}</div>
+          ${itens.map(([d,n])=>`<div class="li"><span style="color:#B8B2A4">•</span><span style="flex:1">${esc(d)}</span>${n>1?`<span class="mini2">×${n}</span>`:""}</div>`).join("")}</div>`:""}
+      </div>`;
+    });
+  });
+  $("#cotas").innerHTML=h+'</div>';
+}
+
+function renderTelas(){
+  const g={}; [...REG.values()].forEach(r=>{if(r.tela){(g[r.tela]=g[r.tela]||[]).push(r);}});
+  const ordem=["Telão Principal","Telão Praça do Futuro","TVs Cidade da Advocacia","Telão + TVs internas","Telão / LED","Tela (verificar)"];
+  const ks=Object.keys(g).sort((a,b)=>ordem.indexOf(a)-ordem.indexOf(b));
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Quem aparece em cada tela. Toque para conferir o vídeo.</div>';
+  ks.forEach(t=>{
+    h+=`<div class="crt"><div class="hd" style="cursor:default"><b style="font-size:13.5px;color:#0E3A5D">📺 ${esc(t)}</b><span class="mini2">${g[t].length}</span></div><div class="bd">`;
+    g[t].sort((a,b)=>a.empresa.localeCompare(b.empresa,"pt")).forEach(r=>{
+      const dur=(r.contrapartida.match(/\b(60|30|15)\b/)||[])[0];
+      h+=`<button class="rowbtn" onclick="abrir('${r.id}')"><span style="width:8px;height:8px;border-radius:50%;background:${cc(r.cota)}"></span><b style="font-size:12.5px">${esc(r.empresa)}</b>${dur?`<span class="mini2">${dur}"</span>`:""}<span style="flex:1"></span><span class="badge" style="background:${statusCor(r.status)}">${esc(r.status)}</span></button>`;
+    });
+    h+='</div></div>';
+  });
+  $("#telas").innerHTML=h+'</div>';
+}
+
+function renderAgenda(){
+  const ag=[...REG.values()].filter(r=>r.agendado).sort((a,b)=>(a.data||"").localeCompare(b.data||"")||(a.hora||"").localeCompare(b.hora||""));
+  const naoAg=[...REG.values()].filter(r=>!r.agendado && /workshop|pitch|live demo/i.test(r.contrapartida));
+  const grp={}; ag.forEach(r=>{(grp[r.data||"?"]=grp[r.data||"?"]||[]).push(r);});
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Workshops, pitchs e live demos pela programação. Toque para conferir.</div>';
+  Object.keys(grp).forEach(d=>{
+    h+=`<div class="vwh">${esc(d)}</div>`;
+    grp[d].forEach(r=>{
+      h+=`<button class="rowbtn" onclick="abrir('${r.id}')">
+        <b style="font-size:14px;color:#12283A;min-width:42px">${esc(r.hora||"")}</b>
+        <span style="flex:1"><span style="display:block"><span class="badge" style="background:#2F6FB0">${esc(r.tipoCrono||"")}</span> <b style="font-size:12.5px">${esc(r.empresa)}</b></span>
+        <span class="mini2" style="display:block;margin-top:2px">${esc(r.titulo||r.contrapartida)}</span>
+        <span class="mini2" style="display:block">📍 ${esc(r.palco||"")}</span></span>
+        <span class="badge" style="background:${statusCor(r.status)}">●</span></button>`;
+    });
+  });
+  if(naoAg.length){ h+=`<div class="vwh" style="color:#8A6D2B">Sem horário na programação (${naoAg.length})</div>`;
+    naoAg.forEach(r=>{ h+=`<button class="rowbtn" onclick="abrir('${r.id}')"><b style="font-size:12.5px">${esc(r.empresa)}</b><span class="mini2">${esc(r.contrapartida.slice(0,40))}</span></button>`; }); }
+  $("#agenda").innerHTML=h+'</div>';
+}
+
+function renderOperac(){
+  const ops=[...REG.values()].filter(r=>r.grupo==="operacional");
+  const byEmp={}; ops.forEach(r=>{(byEmp[r.empresa]=byEmp[r.empresa]||[]).push(r);});
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Credencial (todos), máquina de bipes (leads), formulário de estacionamento e sampling. Toque para marcar.</div>';
+  Object.keys(byEmp).sort((a,b)=>a.localeCompare(b,"pt")).forEach(e=>{
+    h+=`<div class="crt"><div class="hd" style="cursor:default"><b style="font-size:13px">${esc(e)}</b></div><div class="bd">`;
+    byEmp[e].forEach(r=>{ const done=feito(r.status);
+      h+=`<button class="rowbtn" onclick="abrir('${r.id}')" style="border-color:${done?"#BFE3CC":"#E4E0D8"};background:${done?"#F0FAF3":"#fff"}"><span style="width:20px;height:20px;border-radius:6px;border:2px solid ${done?"#2E9E5B":"#CBD3DA"};background:${done?"#2E9E5B":"#fff"};color:#fff;display:grid;place-items:center;font-size:13px">${done?"✓":""}</span><span style="flex:1;font-size:12.5px">${esc(r.contrapartida.replace("⚑ ",""))}</span>${r.conferido_por?`<span class="mini2">${esc(r.conferido_por.split(" ")[0])}</span>`:""}</button>`;
+    });
+    h+='</div></div>';
+  });
+  $("#operac").innerHTML=h+'</div>';
+}
+
+function catColetiva(cp){const s=cp.toLowerCase();
+  if(/v[íi]deo|tv|tel[ãa]o|exibi|filme/.test(s))return "Vídeos / telas";
+  if(/cita[çc]/.test(s))return "Citação no cerimonial";
+  if(/fundo de palco/.test(s))return "Fundo de palco";
+  if(/hotsite|site do evento/.test(s))return "Hotsite / site";
+  if(/p[óo]rtico|lounge/.test(s))return "Pórtico / lounge";
+  if(/instagram|redes sociais|post/.test(s))return "Redes sociais";
+  if(/newsletter|e-?mail/.test(s))return "Newsletter / e-mail";
+  if(/contracapa|guia|an[úu]ncio|selo|branded/.test(s))return "Guia do evento";
+  if(/backdrop|windflag|windbanner|crach|certificado|credenciais/.test(s))return "Peças (backdrop/crachá)";
+  if(/release/.test(s))return "Release imprensa";
+  if(/spot|r[áa]dio/.test(s))return "Rádio";
+  return "Outras coletivas";
+}
+async function marcarLote(ids){
+  if(!confirm("Marcar todos estes itens como Entregue?"))return;
+  const lote=db.batch(); const em=new Date().toISOString();
+  ids.forEach(id=>{const r=REG.get(id); if(!r)return; r.status="Entregue"; r.conferido_por=quem; r.conferido_em=em; REG.set(id,r); lote.set(db.collection(COL).doc(id),r,{merge:true});});
+  try{ await lote.commit(); toast("Categoria conferida"); }catch(e){ toast("Sem rede — salvo no aparelho"); }
+  renderColetivas();
+}
+function renderColetivas(){
+  const cols=[...REG.values()].filter(r=>r.coletivo && r.grupo!=="operacional");
+  const cat={}; cols.forEach(r=>{const c=catColetiva(r.contrapartida);(cat[c]=cat[c]||[]).push(r);});
+  let h='<div class="vw"><div class="mini2" style="margin:2px 2px 10px">Itens que se repetem em vários patrocinadores. Confira <b>uma vez</b> por categoria — o botão marca todos. O hotsite já pode ser dado como feito (todos estão no site).</div>';
+  Object.keys(cat).sort().forEach(c=>{
+    const rs=cat[c]; const ok=rs.filter(r=>feito(r.status)).length;
+    h+=`<div class="crt"><div class="hd" style="cursor:default"><b style="font-size:13px">${esc(c)}</b><span class="mini2">${ok}/${rs.length}</span>
+      <button class="lotebtn" onclick='marcarLote(${JSON.stringify(rs.map(r=>r.id))})'>Marcar tudo</button></div>
+      <div class="bd">${rs.sort((a,b)=>a.empresa.localeCompare(b.empresa,"pt")).map(r=>`<div class="li"><span class="badge" style="background:${statusCor(r.status)};min-width:8px">&nbsp;</span><span style="flex:1">${esc(r.empresa)} — ${esc(r.contrapartida.slice(0,50))}</span></div>`).join("")}</div></div>`;
+  });
+  $("#coletivas").innerHTML=h+'</div>';
+}
+</script>
+
 </body>
 </html>
